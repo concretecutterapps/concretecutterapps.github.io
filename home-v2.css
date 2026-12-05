@@ -8,6 +8,10 @@
     #0a0d0f;
 }
 
+/* Contain decorative hero overflow without creating a new scroll container. */
+.home-page main { overflow-x: clip; }
+.home-page .hero-copy { overflow-wrap: anywhere; }
+
 .home-page .site-header {
   background: rgba(5,7,8,.82);
   border-bottom-color: rgba(255,255,255,.09);
@@ -216,6 +220,10 @@
   .home-page .featured-phone { width:min(300px,57%); }
 }
 
+@media (min-width:901px) and (max-width:1220px) {
+  .home-page .header-actions { flex-wrap:wrap; justify-content:flex-end; }
+  .home-page nav { min-width:0; flex-wrap:wrap; justify-content:flex-end; white-space:normal; }
+}
 @media (max-width:1120px) {
   .home-page .hero { grid-template-columns:minmax(0,1fr) minmax(390px,.9fr); gap:34px; }
   .home-page .hero-visual { min-height:560px; }
