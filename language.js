@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
   const supported = ['no', 'en', 'sv', 'da', 'de', 'pl', 'nl', 'fi'];
-  const countryToLanguage = { NO: 'no', SE: 'sv', DK: 'da', DE: 'de', PL: 'pl', NL: 'nl', FI: 'fi' };
   const path = location.pathname;
   const match = path.match(/^\/(no|en|sv|da|de|pl|nl|fi)(\/|$)/);
   const lang = document.documentElement.lang || (match ? match[1] : 'en');
@@ -9,9 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const suffix = `${location.search}${location.hash}`;
   const select = document.querySelector('.language-picker select');
   const manualLanguageKey = 'cc-language';
-  const autoLanguageKey = 'cc-auto-language';
-  const autoLanguageTimeKey = 'cc-auto-language-time';
-  const autoLanguageMaxAge = 30 * 24 * 60 * 60 * 1000;
 
   const homePathFor = (language) => {
     if (language === 'en') return '/';
@@ -25,43 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${prefix}/${page}/`;
   };
 
-  const redirectFromRoot = (language) => {
-    const target = homePathFor(language);
-    if (target !== '/' && path === '/') {
-      location.replace(`${target}${suffix}`);
-      return true;
-    }
-    return false;
-  };
-
-  if (path === '/') {
-    const manualLanguage = localStorage.getItem(manualLanguageKey);
-    if (manualLanguage && supported.includes(manualLanguage)) {
-      if (redirectFromRoot(manualLanguage)) return;
-    } else {
-      const cachedLanguage = localStorage.getItem(autoLanguageKey);
-      const cachedAt = Number(localStorage.getItem(autoLanguageTimeKey) || 0);
-      if (cachedLanguage && supported.includes(cachedLanguage) && Date.now() - cachedAt < autoLanguageMaxAge) {
-        if (redirectFromRoot(cachedLanguage)) return;
-      } else {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 1800);
-        fetch('https://ipapi.co/country/', { signal: controller.signal })
-          .then((response) => response.ok ? response.text() : Promise.reject(new Error('country lookup failed')))
-          .then((country) => {
-            const detectedLanguage = countryToLanguage[country.trim().toUpperCase()] || 'en';
-            localStorage.setItem(autoLanguageKey, detectedLanguage);
-            localStorage.setItem(autoLanguageTimeKey, String(Date.now()));
-            redirectFromRoot(detectedLanguage);
-          })
-          .catch(() => {
-            localStorage.setItem(autoLanguageKey, 'en');
-            localStorage.setItem(autoLanguageTimeKey, String(Date.now()));
-          })
-          .finally(() => clearTimeout(timeout));
-      }
-    }
-  }
+  // Keep language-specific URLs stable; only explicit language selection navigates.
 
   const headerActions = document.querySelector('.header-actions');
   const languagePicker = document.querySelector('.language-picker');
