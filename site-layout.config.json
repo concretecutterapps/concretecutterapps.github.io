@@ -1,0 +1,247 @@
+{
+  "version": "20261226-layout1",
+  "cssVersion": "20261226-layout1",
+  "homeCssVersion": "20261226-layout1",
+  "languageJsVersion": "20261226-layout1",
+  "brand": {
+    "name": "Concrete Cutter",
+    "company": "Concrete Cutter Apps",
+    "logoSrc": "/assets/logo-header.webp",
+    "logoWidth": 240,
+    "logoHeight": 72,
+    "email": "concretecutter.app@gmail.com",
+    "facebookUrl": "https://www.facebook.com/profile.php?id=61595049772372",
+    "messengerUrl": "https://m.me/61595049772372"
+  },
+  "storeBadges": {
+    "apple": {
+      "href": "https://apps.apple.com/app/id6801779548",
+      "srcTemplate": "/assets/badges/app-store-{lang}.svg"
+    },
+    "google": {
+      "href": "https://play.google.com/store/apps/details?id=com.concretecutter.app",
+      "srcTemplate": "/assets/badges/google-play-{lang}.png"
+    }
+  },
+  "languageOrder": ["no", "en", "sv", "da", "de", "pl", "nl", "fi"],
+  "languageNames": {
+    "no": "Norsk",
+    "en": "English",
+    "sv": "Svenska",
+    "da": "Dansk",
+    "de": "Deutsch",
+    "pl": "Polski",
+    "nl": "Nederlands",
+    "fi": "Suomi"
+  },
+  "languages": {
+    "no": {
+      "homeHref": "/no/",
+      "subpagePrefix": "",
+      "homeAria": "Concrete Cutter — forside",
+      "mainMenuAria": "Hovedmeny",
+      "menuToggleLabel": "Meny",
+      "languageLabel": "Språk",
+      "autoOption": "Automatisk (nettleser)",
+      "socialAria": "Kontakt og sosiale medier",
+      "facebookLabel": "Concrete Cutter på Facebook",
+      "messengerLabel": "Send melding på Messenger",
+      "emailLabel": "Send e-post til Concrete Cutter",
+      "nav": {
+        "app": "App",
+        "manual": "Manual",
+        "fieldGuide": "Fagguide",
+        "privacy": "Personvern",
+        "support": "Brukerstøtte",
+        "faq": "FAQ",
+        "contact": "Kontakt"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "en": {
+      "homeHref": "/",
+      "subpagePrefix": "/en",
+      "homeAria": "Concrete Cutter — home",
+      "mainMenuAria": "Main menu",
+      "menuToggleLabel": "Menu",
+      "languageLabel": "Language",
+      "autoOption": "Auto (browser)",
+      "socialAria": "Contact and social media",
+      "facebookLabel": "Concrete Cutter on Facebook",
+      "messengerLabel": "Message Concrete Cutter on Messenger",
+      "emailLabel": "Email Concrete Cutter",
+      "nav": {
+        "app": "App",
+        "manual": "Manual",
+        "fieldGuide": "Field guide",
+        "privacy": "Privacy",
+        "support": "Support",
+        "faq": "FAQ",
+        "contact": "Contact"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "sv": {
+      "homeHref": "/sv/",
+      "subpagePrefix": "/sv",
+      "homeAria": "Concrete Cutter — startsida",
+      "mainMenuAria": "Huvudmeny",
+      "menuToggleLabel": "Meny",
+      "languageLabel": "Språk",
+      "autoOption": "Automatiskt (webbläsare)",
+      "socialAria": "Kontakt och sociala medier",
+      "facebookLabel": "Concrete Cutter på Facebook",
+      "messengerLabel": "Skicka meddelande på Messenger",
+      "emailLabel": "Skicka e-post till Concrete Cutter",
+      "nav": {
+        "app": "App",
+        "manual": "Manual",
+        "fieldGuide": "Fältguide",
+        "privacy": "Integritet",
+        "support": "Support",
+        "faq": "FAQ",
+        "contact": "Kontakt"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "da": {
+      "homeHref": "/da/",
+      "subpagePrefix": "/da",
+      "homeAria": "Concrete Cutter — forside",
+      "mainMenuAria": "Hovedmenu",
+      "menuToggleLabel": "Menu",
+      "languageLabel": "Sprog",
+      "autoOption": "Automatisk (browser)",
+      "socialAria": "Kontakt og sociale medier",
+      "facebookLabel": "Concrete Cutter på Facebook",
+      "messengerLabel": "Send besked på Messenger",
+      "emailLabel": "Send e-mail til Concrete Cutter",
+      "nav": {
+        "app": "App",
+        "manual": "Manual",
+        "fieldGuide": "Fagguide",
+        "privacy": "Privatliv",
+        "support": "Support",
+        "faq": "FAQ",
+        "contact": "Kontakt"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "de": {
+      "homeHref": "/de/",
+      "subpagePrefix": "/de",
+      "homeAria": "Concrete Cutter — Startseite",
+      "mainMenuAria": "Hauptmenü",
+      "menuToggleLabel": "Menü",
+      "languageLabel": "Sprache",
+      "autoOption": "Automatisch (Browser)",
+      "socialAria": "Kontakt und soziale Medien",
+      "facebookLabel": "Concrete Cutter auf Facebook",
+      "messengerLabel": "Nachricht über Messenger senden",
+      "emailLabel": "E-Mail an Concrete Cutter senden",
+      "nav": {
+        "app": "App",
+        "manual": "Handbuch",
+        "fieldGuide": "Praxisleitfaden",
+        "privacy": "Datenschutz",
+        "support": "Support",
+        "faq": "FAQ",
+        "contact": "Kontakt"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "pl": {
+      "homeHref": "/pl/",
+      "subpagePrefix": "/pl",
+      "homeAria": "Concrete Cutter — strona główna",
+      "mainMenuAria": "Menu główne",
+      "menuToggleLabel": "Menu",
+      "languageLabel": "Język",
+      "autoOption": "Automatyczny (przeglądarka)",
+      "socialAria": "Kontakt i media społecznościowe",
+      "facebookLabel": "Concrete Cutter na Facebooku",
+      "messengerLabel": "Wyślij wiadomość przez Messenger",
+      "emailLabel": "Wyślij e-mail do Concrete Cutter",
+      "nav": {
+        "app": "Aplikacja",
+        "manual": "Instrukcja",
+        "fieldGuide": "Poradnik",
+        "privacy": "Prywatność",
+        "support": "Pomoc",
+        "faq": "FAQ",
+        "contact": "Kontakt"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "nl": {
+      "homeHref": "/nl/",
+      "subpagePrefix": "/nl",
+      "homeAria": "Concrete Cutter — startpagina",
+      "mainMenuAria": "Hoofdmenu",
+      "menuToggleLabel": "Menu",
+      "languageLabel": "Taal",
+      "autoOption": "Automatisch (browser)",
+      "socialAria": "Contact en sociale media",
+      "facebookLabel": "Concrete Cutter op Facebook",
+      "messengerLabel": "Stuur een bericht via Messenger",
+      "emailLabel": "E-mail Concrete Cutter",
+      "nav": {
+        "app": "App",
+        "manual": "Handleiding",
+        "fieldGuide": "Praktijkgids",
+        "privacy": "Privacy",
+        "support": "Ondersteuning",
+        "faq": "FAQ",
+        "contact": "Contact"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    },
+    "fi": {
+      "homeHref": "/fi/",
+      "subpagePrefix": "/fi",
+      "homeAria": "Concrete Cutter — etusivu",
+      "mainMenuAria": "Päävalikko",
+      "menuToggleLabel": "Valikko",
+      "languageLabel": "Kieli",
+      "autoOption": "Automaattinen (selain)",
+      "socialAria": "Yhteystiedot ja sosiaalinen media",
+      "facebookLabel": "Concrete Cutter Facebookissa",
+      "messengerLabel": "Lähetä viesti Messengerissä",
+      "emailLabel": "Lähetä sähköpostia Concrete Cutterille",
+      "nav": {
+        "app": "Sovellus",
+        "manual": "Käyttöohje",
+        "fieldGuide": "Työmaaohje",
+        "privacy": "Tietosuoja",
+        "support": "Tuki",
+        "faq": "UKK",
+        "contact": "Yhteystiedot"
+      },
+      "footer": {
+        "copyright": "© 2026 Concrete Cutter Apps",
+        "facebook": "Facebook"
+      }
+    }
+  }
+}
