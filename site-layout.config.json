@@ -13,6 +13,16 @@
     "facebookUrl": "https://www.facebook.com/profile.php?id=61595049772372",
     "messengerUrl": "https://m.me/61595049772372"
   },
+  "storeBadges": {
+    "apple": {
+      "href": "https://apps.apple.com/app/id6801779548",
+      "srcTemplate": "/assets/badges/app-store-{lang}.svg"
+    },
+    "google": {
+      "href": "https://play.google.com/store/apps/details?id=com.concretecutter.app",
+      "srcTemplate": "/assets/badges/google-play-{lang}.png"
+    }
+  },
   "languageOrder": ["no", "en", "sv", "da", "de", "pl", "nl", "fi"],
   "languageNames": {
     "no": "Norsk",

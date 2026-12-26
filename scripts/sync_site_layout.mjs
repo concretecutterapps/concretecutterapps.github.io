@@ -166,6 +166,18 @@ for (const file of files) {
   }
   next = next.replace(footerRe, renderFooter(lang));
 
+  // Centralize App Store and Google Play badge image references per page language
+  const appleBadgeSrc = config.storeBadges.apple.srcTemplate.replace('{lang}', lang);
+  const googleBadgeSrc = config.storeBadges.google.srcTemplate.replace('{lang}', lang);
+  next = next.replace(
+    /(<a\b[^>]*class="[^"]*store-badge-apple[^"]*"[^>]*>\s*<img\b[^>]*\bsrc=")([^"]+)(")/g,
+    `$1${appleBadgeSrc}$3`,
+  );
+  next = next.replace(
+    /(<a\b[^>]*class="[^"]*store-badge-google[^"]*"[^>]*>\s*<img\b[^>]*\bsrc=")([^"]+)(")/g,
+    `$1${googleBadgeSrc}$3`,
+  );
+
   // Bump styles.css, home-v2.css, and language.js cache versions
   next = next.replace(
     /href="\/styles\.css(?:\?v=[^"]*)?"/g,
