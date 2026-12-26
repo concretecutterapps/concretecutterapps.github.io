@@ -58,8 +58,15 @@ The website now combines four layers:
 - Strategy is quality-first: do not create translated copies merely to increase URL count. Translate/expand only when each page remains useful and natural in its market.
 - AdSense re-review remains a manual step after deployment and live verification.
 
+## International growth, technical SEO & GA4 consent — #72–#102 (Dec 2026)
+- **Technical SEO & hreflang (#72/#73, #74/#75, #77/#78, #79/#80):** Full 177-page audit across all 8 languages; fixed missing hreflang clusters/returns, removed automatic IP/language redirect in `language.js`, optimized header WebP logo (−86.6%), replaced corrupt `social-card.png`, and standardized sharing metadata across all 177 pages.
+- **Search Console baseline & localized product SEO (#81–#95):** Connected `sc-domain:concretecutter.app` (baseline 2026-09-02 to 2026-12-02: 3,723 impressions / 55 clicks / 1.48% CTR across 101 countries). Completed first manual-based product-SEO round across all 8 languages and fixed homepage horizontal overflow (`#88/#89`). Issues `#81` and `#82` closed 2026-12-26 after acceptance verification.
+- **AdSense verification & optional GA4 consent (#96/#97, #98/#99, #100):** Normalized `ads.txt` to match `app-ads.txt`, fixed root HTML head metadata, updated all 8 privacy pages, and implemented optional 8-language GA4 consent (`analytics.js?v=20261205-consent1`) with no Google tag loaded before user acceptance (180-day choice, ad signals off, footer withdrawal). AdSense re-review submitted 2026-12-05 (`#100`, awaiting Google; no web ads loaded until approval and certified CMP).
+- **FAQ & support platform parity (PR #102):** Aligned iPhone/Apple availability, Premium offer wording, and Premium restore/troubleshooting guidance across all 8 FAQ and 8 support pages (11 files updated in `da`, `de`, `fi`, `nl`, `pl`, `sv`). Merged `73bd8d1`, Pages run `51985304777` green, all 16 live pages verified HTTP 200 with intact consent behavior.
+- **Active growth tracks:** `#76` (8-language ASO, Play submitted/pending live check, Apple locked metadata/age rating), `#100` (AdSense re-review pending), `#101` (editorial trade-press outreach drafts ready, awaiting approval).
+
 ## Tracking
-GA4 distinguishes:
+GA4 (loaded only after optional user consent) distinguishes:
 - `app_store_click`
 - `google_play_click`
 - `language_change`
@@ -69,7 +76,7 @@ GA4 distinguishes:
 - `authority_store_click`
 
 ## Search Console
-- Google Search Console URL-prefix property: `https://concretecutter.app/`
+- Google Search Console domain property (`sc-domain:concretecutter.app`) and URL-prefix property (`https://concretecutter.app/`).
 - HTML verification file added at `/google35458b38325e0e63.html`.
 - `sitemap.xml` should remain submitted after deployments; request indexing selectively for new high-value editorial pages.
 
@@ -77,7 +84,6 @@ GA4 distinguishes:
 - Monitor queries around concrete cutting app/calculator, core drilling calculator and localized equivalents.
 - Use UTM-tagged links for trade-group sharing by market.
 - Add future pages only when they answer a distinct field question rather than creating thin search pages.
-- After #42 is live, request indexing for `/field-guide/` and allow Google to crawl the improved internal links before AdSense re-review.
 
 ## Change log
 - 2026-08-29: #24 merged — mobile language picker.
@@ -89,3 +95,5 @@ GA4 distinguishes:
 - 2026-08-29: #35 — AdSense verification and web weight calculator V2.
 - 2026-08-29: #37 — Google Search Console verification file.
 - 2026-09-15: #42 — AdSense low-value-content remediation: original field guide, stronger internal linking and sitemap refresh.
+- 2026-12-05: #73, #75, #78, #80, #83, #85, #87, #89, #91, #93, #95, #97, #99 merged — technical SEO, 8-language product SEO, homepage overflow fix, AdSense verification cleanup, and optional 8-language GA4 consent. AdSense re-review submitted (#100).
+- 2026-12-26: PR #102 merged (`73bd8d1`, Pages `51985304777`) — iPhone, Premium and restore parity across 6 FAQ and 5 support pages; all 16 live pages and consent behavior verified. Closed completed issues #81 and #82.
