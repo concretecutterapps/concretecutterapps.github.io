@@ -3,6 +3,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const M3_PER_FT3 = 0.028316846592;
   const METERS = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 };
 
+  const DENSITY = { 'kg/m³': 1, 'lb/ft³': KG_PER_LB / M3_PER_FT3 };
+  // Gjelder bare det som vises. Beregningen bruker målet slik det ble skrevet.
+  const SHOWN_DECIMALS = { mm: 1, cm: 3, m: 4, in: 3, ft: 4, 'kg/m³': 1, 'lb/ft³': 2 };
+
   // {whole} og {decimal} erstattes med to entydige skrivemåter for tallet.
   const MESSAGES = {
     no: ['Uklart tall. Skriv {whole} for tusen, eller {decimal} som desimaltall.', 'Skriv et tall større enn null, uten mellomrom.'],
@@ -60,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
       else rejected.delete(input);
     };
 
+    // Målet slik brukeren skrev det, så lenge feltet bare er regnet om av siden.
+    const originals = new Map();
+
     // Gir null når teksten ikke er et entydig tall større enn null.
     const numberValue = (input) => {
       const text = input.value.trim();
@@ -68,8 +75,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     };
 
-    const writeNumber = (input, number) => {
-      input.value = String(number).replace('.', DECIMAL_SEPARATOR);
+    const originalOf = (input, unit) => {
+      const original = originals.get(input);
+      if (original && original.shown === input.value) return original;
+      const number = numberValue(input);
+      return number === null ? null : { number, unit, text: input.value };
+    };
+
+    // Verdien i meter eller kg/m³, uten avrunding.
+    const exactValue = (input, factors) => {
+      const original = originalOf(input, unitFor(input));
+      return original && original.number * factors[original.unit];
+    };
+
+    const convert = (input, fromUnit, toUnit, factors) => {
+      const original = originalOf(input, fromUnit);
+      if (original === null) return;
+      input.value = toUnit === original.unit
+        ? original.text
+        : String(Number((original.number * factors[original.unit] / factors[toUnit])
+          .toFixed(SHOWN_DECIMALS[toUnit]))).replace('.', DECIMAL_SEPARATOR);
+      originals.set(input, { ...original, shown: input.value });
     };
 
     const errorElement = (input) => {
@@ -87,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateError = (input, show) => {
-      const invalid = numberValue(input) === null;
+      const invalid = originalOf(input, unitFor(input)) === null;
       if (invalid && !show) return;
       if (!invalid && !document.getElementById(input.id + '-error')) return;
       input.setAttribute('aria-invalid', String(invalid));
@@ -105,12 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const convertDimensionValues = (fromUnit, toUnit) => {
       if (!METERS[fromUnit] || !METERS[toUnit] || fromUnit === toUnit) return;
-      dimensionInputs().forEach((input) => {
-        const raw = numberValue(input);
-        if (raw === null) return;
-        const converted = (raw * METERS[fromUnit]) / METERS[toUnit];
-        writeNumber(input, Number(converted.toFixed(converted < 10 ? 3 : 1)));
-      });
+      dimensionInputs().forEach((input) => convert(input, fromUnit, toUnit, METERS));
     };
 
     const setSystem = (system, convertValues = true) => {
@@ -119,12 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (convertValues) {
         convertDimensionValues(oldDimensionUnit, newDimensionUnit);
-        const currentDensity = numberValue(density);
-        if (currentDensity !== null) {
-          writeNumber(density, system === 'imperial'
-            ? Number((currentDensity / KG_PER_LB * M3_PER_FT3).toFixed(1))
-            : Number((currentDensity * KG_PER_LB / M3_PER_FT3).toFixed(0)));
-        }
+        convert(density, unitFor(density), system === 'imperial' ? 'lb/ft³' : 'kg/m³', DENSITY);
       }
 
       dimensionUnit.innerHTML = system === 'imperial'
@@ -143,10 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const calculate = (trackInteraction = false) => {
-      const unit = dimensionUnit.value;
       const activeFields = shape.value === 'core' ? coreFields : rectangleFields;
       const activeInputs = [...activeFields.querySelectorAll('[data-dimension-input]'), density];
-      if (activeInputs.some((input) => numberValue(input) === null)) {
+      if (activeInputs.some((input) => originalOf(input, unitFor(input)) === null)) {
         clearTimeout(calculator._trackTimer);
         value.textContent = '–';
         detail.textContent = '';
@@ -157,19 +172,17 @@ document.addEventListener('DOMContentLoaded', () => {
       let volumeM3 = 0;
 
       if (shape.value === 'core') {
-        const diameter = numberValue(calculator.querySelector('[name="diameter"]')) * METERS[unit];
-        const depth = numberValue(calculator.querySelector('[name="depth"]')) * METERS[unit];
+        const diameter = exactValue(calculator.querySelector('[name="diameter"]'), METERS);
+        const depth = exactValue(calculator.querySelector('[name="depth"]'), METERS);
         volumeM3 = Math.PI * Math.pow(diameter / 2, 2) * depth;
       } else {
-        const length = numberValue(calculator.querySelector('[name="length"]')) * METERS[unit];
-        const width = numberValue(calculator.querySelector('[name="width"]')) * METERS[unit];
-        const thickness = numberValue(calculator.querySelector('[name="thickness"]')) * METERS[unit];
+        const length = exactValue(calculator.querySelector('[name="length"]'), METERS);
+        const width = exactValue(calculator.querySelector('[name="width"]'), METERS);
+        const thickness = exactValue(calculator.querySelector('[name="thickness"]'), METERS);
         volumeM3 = length * width * thickness;
       }
 
-      const densityKgM3 = unitSystem.value === 'imperial'
-        ? numberValue(density) * KG_PER_LB / M3_PER_FT3
-        : numberValue(density);
+      const densityKgM3 = exactValue(density, DENSITY);
       const kg = volumeM3 * densityKgM3;
       const lb = kg / KG_PER_LB;
       const mainIsLb = weightUnit.value === 'lb';
@@ -217,6 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     weightUnit.addEventListener('change', () => calculate(true));
     [...dimensionInputs(), density].forEach((input) => {
       input.addEventListener('input', () => {
+        originals.delete(input);
         judge(input);
         updateError(input, input.getAttribute('aria-invalid') === 'true');
         calculate(true);
