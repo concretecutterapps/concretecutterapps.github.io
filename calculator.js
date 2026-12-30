@@ -3,6 +3,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const M3_PER_FT3 = 0.028316846592;
   const METERS = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 };
 
+  // {whole} og {decimal} erstattes med to entydige skrivemåter for tallet.
+  const MESSAGES = {
+    no: ['Uklart tall. Skriv {whole} for tusen, eller {decimal} som desimaltall.', 'Skriv et tall større enn null, uten mellomrom.'],
+    en: ['Unclear number. Enter {whole} for thousands, or {decimal} as a decimal.', 'Enter a number greater than zero, without spaces.'],
+    sv: ['Otydligt tal. Skriv {whole} för tusental, eller {decimal} som decimaltal.', 'Skriv ett tal större än noll, utan mellanslag.'],
+    da: ['Uklart tal. Skriv {whole} for tusinder, eller {decimal} som decimaltal.', 'Skriv et tal større end nul, uden mellemrum.'],
+    de: ['Unklare Zahl. Geben Sie {whole} für Tausend oder {decimal} als Dezimalzahl ein.', 'Geben Sie eine Zahl größer als null ohne Leerzeichen ein.'],
+    fi: ['Epäselvä luku. Kirjoita {whole} tuhansina tai {decimal} desimaalilukuna.', 'Kirjoita nollaa suurempi luku ilman välilyöntejä.'],
+    pl: ['Niejasna liczba. Wpisz {whole} dla tysięcy lub {decimal} jako liczbę dziesiętną.', 'Wpisz liczbę większą od zera, bez spacji.'],
+    nl: ['Onduidelijk getal. Voer {whole} in voor duizendtallen of {decimal} als decimaal getal.', 'Voer een getal groter dan nul in, zonder spaties.']
+  };
+  const LANGUAGE = (document.documentElement.lang || 'en').slice(0, 2);
+  const [AMBIGUOUS_MESSAGE, INVALID_MESSAGE] = MESSAGES[LANGUAGE] || MESSAGES.en;
+  const DECIMAL_SEPARATOR = MESSAGES[LANGUAGE] && LANGUAGE !== 'en' ? ',' : '.';
+
+  // 1.000 kan bety både tusen og én. I meter er tre desimaler vanlig, og i
+  // tommer, fot og lb/ft³ er språkets eget desimaltegn entydig nok.
+  const isAmbiguous = (text, unit) => {
+    if (!/^[1-9]\d{0,2}[.,]\d{3}$/.test(text) || unit === 'm') return false;
+    if (unit === 'in' || unit === 'ft' || unit === 'lb/ft³') return !text.includes(DECIMAL_SEPARATOR);
+    return true;
+  };
+
+  const ambiguousMessage = (text, unit) => {
+    const [whole, fraction] = text.split(/[.,]/);
+    let decimal = whole + DECIMAL_SEPARATOR + (fraction.replace(/0+$/, '') || '0');
+    if (isAmbiguous(decimal, unit)) decimal += '0';
+    return AMBIGUOUS_MESSAGE.replace('{whole}', whole + fraction).replace('{decimal}', decimal);
+  };
+
   document.querySelectorAll('[data-weight-calculator]').forEach((calculator) => {
     const shape = calculator.querySelector('[name="shape"]');
     const unitSystem = calculator.querySelector('[name="unitSystem"]');
@@ -19,9 +49,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let previousDimensionUnit = dimensionUnit.value;
 
+    // Tekst brukeren har skrevet som er uklar. Avvisningen gjelder til teksten
+    // endres, også etter enhetsbytte. Tall siden selv skriver, vurderes ikke.
+    const rejected = new Set();
+
+    const unitFor = (input) => input === density ? densityUnitLabel.textContent : dimensionUnit.value;
+
+    const judge = (input) => {
+      if (isAmbiguous(input.value.trim(), unitFor(input))) rejected.add(input);
+      else rejected.delete(input);
+    };
+
+    // Gir null når teksten ikke er et entydig tall større enn null.
     const numberValue = (input) => {
-      const parsed = Number.parseFloat(String(input?.value ?? '').trim().replace(',', '.'));
-      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      const text = input.value.trim();
+      if (rejected.has(input) || !/^(\d+([.,]\d*)?|[.,]\d+)$/.test(text)) return null;
+      const parsed = Number(text.replace(',', '.'));
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    };
+
+    const writeNumber = (input, number) => {
+      input.value = String(number).replace('.', DECIMAL_SEPARATOR);
+    };
+
+    const errorElement = (input) => {
+      const id = input.id + '-error';
+      let element = document.getElementById(id);
+      if (!element) {
+        element = document.createElement('span');
+        element.id = id;
+        element.className = 'calculator-error';
+        element.setAttribute('role', 'alert');
+        input.insertAdjacentElement('afterend', element);
+        input.setAttribute('aria-describedby', id);
+      }
+      return element;
+    };
+
+    const updateError = (input, show) => {
+      const invalid = numberValue(input) === null;
+      if (invalid && !show) return;
+      if (!invalid && !document.getElementById(input.id + '-error')) return;
+      input.setAttribute('aria-invalid', String(invalid));
+      errorElement(input).textContent = !invalid ? ''
+        : rejected.has(input) ? ambiguousMessage(input.value.trim(), unitFor(input))
+          : INVALID_MESSAGE;
     };
 
     const format = (number, maximumFractionDigits = 2) =>
@@ -35,10 +107,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!METERS[fromUnit] || !METERS[toUnit] || fromUnit === toUnit) return;
       dimensionInputs().forEach((input) => {
         const raw = numberValue(input);
+        if (raw === null) return;
         const converted = (raw * METERS[fromUnit]) / METERS[toUnit];
-        input.value = Number.isFinite(converted)
-          ? String(Number(converted.toFixed(converted < 10 ? 3 : 1)))
-          : '0';
+        writeNumber(input, Number(converted.toFixed(converted < 10 ? 3 : 1)));
       });
     };
 
@@ -49,9 +120,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (convertValues) {
         convertDimensionValues(oldDimensionUnit, newDimensionUnit);
         const currentDensity = numberValue(density);
-        density.value = system === 'imperial'
-          ? String(Number((currentDensity / KG_PER_LB * M3_PER_FT3).toFixed(1)))
-          : String(Number((currentDensity * KG_PER_LB / M3_PER_FT3).toFixed(0)));
+        if (currentDensity !== null) {
+          writeNumber(density, system === 'imperial'
+            ? Number((currentDensity / KG_PER_LB * M3_PER_FT3).toFixed(1))
+            : Number((currentDensity * KG_PER_LB / M3_PER_FT3).toFixed(0)));
+        }
       }
 
       dimensionUnit.innerHTML = system === 'imperial'
@@ -71,6 +144,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const calculate = (trackInteraction = false) => {
       const unit = dimensionUnit.value;
+      const activeFields = shape.value === 'core' ? coreFields : rectangleFields;
+      const activeInputs = [...activeFields.querySelectorAll('[data-dimension-input]'), density];
+      if (activeInputs.some((input) => numberValue(input) === null)) {
+        clearTimeout(calculator._trackTimer);
+        value.textContent = '–';
+        detail.textContent = '';
+        secondary.textContent = '';
+        return;
+      }
+
       let volumeM3 = 0;
 
       if (shape.value === 'core') {
@@ -132,11 +215,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     weightUnit.addEventListener('change', () => calculate(true));
-    density.addEventListener('input', () => calculate(true));
-    dimensionInputs().forEach((input) => input.addEventListener('input', () => calculate(true)));
+    [...dimensionInputs(), density].forEach((input) => {
+      input.addEventListener('input', () => {
+        judge(input);
+        updateError(input, input.getAttribute('aria-invalid') === 'true');
+        calculate(true);
+      });
+      // Meldingen vises når feltet forlates, ikke midt i inntastingen.
+      input.addEventListener('change', () => updateError(input, true));
+    });
 
     updateShape();
     setSystem(unitSystem.value, false);
+    // Nettleseren kan ha fylt inn tidligere tekst når siden åpnes på nytt.
+    [...dimensionInputs(), density].forEach((input) => {
+      judge(input);
+      updateError(input, true);
+    });
     calculate(false);
   });
 });
