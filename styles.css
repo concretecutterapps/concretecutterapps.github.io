@@ -232,3 +232,7 @@ footer, .site-footer { border-top: 1px solid rgba(255, 255, 255, 0.09); backgrou
 @media (max-width: 460px) {
   .calculator-controls { grid-template-columns: 1fr; }
 }
+
+.calculator-error { color: var(--text); font-size: .9rem; line-height: 1.4; }
+.calculator-error:not(:empty)::before { content: "⚠ "; color: var(--accent); }
+.calculator-field input[aria-invalid="true"] { border-color: var(--accent); }
